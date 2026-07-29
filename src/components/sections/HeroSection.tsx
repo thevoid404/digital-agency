@@ -33,7 +33,7 @@ export default function HeroSection() {
         muted
         loop
         playsInline
-        src="/agency.mp4"
+        src="/myvedio.mp4"
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 w-full h-full object-cover z-0"
       />
@@ -122,7 +122,7 @@ export default function HeroSection() {
           data-hero="sub"
           className="max-w-2xl text-lg md:text-xl text-[hsl(215_16%_70%)] leading-relaxed mb-10 opacity-0"
         >
-          {SITE.description} We partner with ambitious companies to craft scalable software, 
+          {SITE.description} We partner with ambitious companies to craft scalable software,
           AI-powered systems, and stunning digital products.
         </p>
 
