@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Outfit, Space_Grotesk } from 'next/font/google';
 import './globals.css';
-
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import SmoothScrollProvider from '@/components/providers/SmoothScrollProvider';

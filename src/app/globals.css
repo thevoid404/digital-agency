@@ -11,38 +11,41 @@
   --font-mono: 'Space Mono', 'Geist Mono', monospace;
 
   /* Brand Palette */
-  --color-brand-50:  hsl(250 100% 97%);
+  --color-brand-50: hsl(250 100% 97%);
   --color-brand-100: hsl(250 100% 93%);
-  --color-brand-200: hsl(252  95% 85%);
-  --color-brand-300: hsl(254  90% 75%);
-  --color-brand-400: hsl(256  85% 65%);
-  --color-brand-500: hsl(258  80% 56%);   /* Primary accent */
-  --color-brand-600: hsl(260  76% 48%);
-  --color-brand-700: hsl(262  74% 40%);
-  --color-brand-800: hsl(264  72% 30%);
-  --color-brand-900: hsl(266  70% 20%);
+  --color-brand-200: hsl(252 95% 85%);
+  --color-brand-300: hsl(254 90% 75%);
+  --color-brand-400: hsl(256 85% 65%);
+  --color-brand-500: hsl(258 80% 56%);
+  /* Primary accent */
+  --color-brand-600: hsl(260 76% 48%);
+  --color-brand-700: hsl(262 74% 40%);
+  --color-brand-800: hsl(264 72% 30%);
+  --color-brand-900: hsl(266 70% 20%);
 
   /* Secondary accent: electric cyan */
-  --color-accent-50:  hsl(185 100% 97%);
-  --color-accent-200: hsl(185  90% 75%);
-  --color-accent-400: hsl(185  85% 52%);
-  --color-accent-500: hsl(185  80% 42%);   /* Secondary accent */
-  --color-accent-600: hsl(185  76% 34%);
+  --color-accent-50: hsl(185 100% 97%);
+  --color-accent-200: hsl(185 90% 75%);
+  --color-accent-400: hsl(185 85% 52%);
+  --color-accent-500: hsl(185 80% 42%);
+  /* Secondary accent */
+  --color-accent-600: hsl(185 76% 34%);
 
   /* Neutral surface palette (dark-first) */
-  --color-surface-0:   hsl(230 14%  4%);   /* Deepest background */
-  --color-surface-50:  hsl(228 14%  6%);
-  --color-surface-100: hsl(226 12%  9%);
+  --color-surface-0: hsl(230 14% 4%);
+  /* Deepest background */
+  --color-surface-50: hsl(228 14% 6%);
+  --color-surface-100: hsl(226 12% 9%);
   --color-surface-200: hsl(224 10% 12%);
-  --color-surface-300: hsl(222  9% 16%);
-  --color-surface-400: hsl(220  8% 22%);
-  --color-surface-500: hsl(218  7% 32%);
+  --color-surface-300: hsl(222 9% 16%);
+  --color-surface-400: hsl(220 8% 22%);
+  --color-surface-500: hsl(218 7% 32%);
 
   /* Text */
-  --color-text-primary:   hsl(210 20% 98%);
+  --color-text-primary: hsl(210 20% 98%);
   --color-text-secondary: hsl(215 16% 70%);
-  --color-text-muted:     hsl(218 12% 48%);
-  --color-text-inverse:   hsl(230 14%  4%);
+  --color-text-muted: hsl(218 12% 48%);
+  --color-text-inverse: hsl(230 14% 4%);
 
   /* Glow / shadow tokens */
   --shadow-brand: 0 0 60px -10px hsl(258 80% 56% / 0.4);
@@ -52,7 +55,7 @@
   /* Transitions */
   --ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-expo:   cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
 }
 
 /* ─── Base / Reset ──────────────────────────────────────────────────────────── */
@@ -203,12 +206,10 @@ html.lenis body {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(
-    135deg,
-    hsl(258 80% 56% / 0.6),
-    hsl(185 80% 42% / 0.4),
-    hsl(258 80% 56% / 0.2)
-  );
+  background: linear-gradient(135deg,
+      hsl(258 80% 56% / 0.6),
+      hsl(185 80% 42% / 0.4),
+      hsl(258 80% 56% / 0.2));
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -338,6 +339,7 @@ html.lenis body {
 
 /* ─── Reduced motion ────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {

@@ -16,6 +16,14 @@ interface HeroGSAPProps {
  * animations for the Hero section.
  * IMPORTANT: Scoped to containerRef; ScrollTrigger triggers use the element
  * directly (not data-attribute selectors that would miss the root element).
+ *
+ * TUNING NOTES (premium/snappy pass):
+ * - Skew and scale ranges reduced across entrance + interactions so motion
+ *   reads as "tight" rather than "rubbery".
+ * - Easing swapped from expo/long-elastic to power4/short-elastic for a
+ *   faster settle with just a hint of overshoot.
+ * - Drag + magnetic hover ranges shrunk so the effect stays contained to a
+ *   small area around the word instead of a big stretchy throw.
  */
 export default function HeroGSAP({ containerRef }: HeroGSAPProps) {
   useGSAP(
@@ -45,60 +53,74 @@ export default function HeroGSAP({ containerRef }: HeroGSAPProps) {
         });
       }
 
-      // ─── Entrance timeline ───────────────────────────────────────────────
-      const tl = gsap.timeline({ delay: 0.15 });
+      // ─── Interactive Elastic Drag & Magnetic Hover State ──────────────────
+      let entranceComplete = false;
 
-      // Badge pill
+      // ─── Entrance timeline ───────────────────────────────────────────────
+      const tl = gsap.timeline({
+        delay: 0.1,
+        onComplete: () => {
+          entranceComplete = true;
+          // Set parent wrapper overflow to visible so stretch and skew are not clipped
+          section.querySelectorAll('[data-hero="headline"] .word').forEach((word) => {
+            if (word.parentElement) {
+              word.parentElement.style.overflow = 'visible';
+            }
+          });
+        },
+      });
+
+      // Badge pill — subtle overshoot, quick
       tl.fromTo(
         section.querySelector('[data-hero="badge"]'),
-        { opacity: 0, y: 20, scale: 0.9 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: 'back.out(1.7)' }
+        { opacity: 0, y: 14, scale: 0.94 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: 'back.out(1.2)' }
       );
 
-      // Headline words — staggered
+      // Headline words — staggered, tighter skew, faster settle
       tl.fromTo(
         section.querySelectorAll('[data-hero="headline"] .word'),
-        { opacity: 0, y: 60, skewY: 4 },
-        { opacity: 1, y: 0, skewY: 0, duration: 0.9, stagger: 0.06, ease: 'expo.out' },
-        '-=0.3'
+        { opacity: 0, y: 32, skewY: 2 },
+        { opacity: 1, y: 0, skewY: 0, duration: 0.65, stagger: 0.045, ease: 'power4.out' },
+        '-=0.25'
       );
 
       // Sub-headline
       tl.fromTo(
         section.querySelector('[data-hero="sub"]'),
-        { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' },
-        '-=0.5'
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' },
+        '-=0.4'
       );
 
       // CTA buttons
       tl.fromTo(
         section.querySelectorAll('[data-hero="cta"] > *'),
-        { opacity: 0, y: 20, scale: 0.95 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.6, stagger: 0.12, ease: 'back.out(1.4)' },
-        '-=0.4'
+        { opacity: 0, y: 12, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.45, stagger: 0.08, ease: 'back.out(1.5)' },
+        '-=0.3'
       );
 
       // Metrics items
       tl.fromTo(
         section.querySelectorAll('[data-hero="metrics"] > *'),
-        { opacity: 0, y: 16 },
-        { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: 'power2.out' },
-        '-=0.3'
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.4, stagger: 0.06, ease: 'power2.out' },
+        '-=0.2'
       );
 
       // Scroll indicator
       tl.fromTo(
         section.querySelector('[data-hero="scroll-indicator"]'),
-        { opacity: 0, y: -10 },
-        { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' },
-        '-=0.2'
+        { opacity: 0, y: -6 },
+        { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' },
+        '-=0.15'
       );
 
       // ─── Scroll-driven parallax ──────────────────────────────────────────
       const content = section.querySelector('[data-hero="content"]');
-      const orb1    = section.querySelector('[data-hero="orb-1"]');
-      const orb2    = section.querySelector('[data-hero="orb-2"]');
+      const orb1 = section.querySelector('[data-hero="orb-1"]');
+      const orb2 = section.querySelector('[data-hero="orb-2"]');
 
       if (content) {
         gsap.to(content, {
@@ -153,9 +175,160 @@ export default function HeroGSAP({ containerRef }: HeroGSAPProps) {
 
       ScrollTrigger.refresh();
 
-      // Cleanup lenis listener on unmount
+      // ─── Interactive Elastic Drag & Magnetic Hover implementation ─────────
+      const words = section.querySelectorAll<HTMLElement>('[data-hero="headline"] .word');
+
+      const wordListeners: Array<{
+        word: HTMLElement;
+        onMouseDown: (e: MouseEvent) => void;
+        onMouseMove: (e: MouseEvent) => void;
+        onMouseLeave: () => void;
+        cleanupWindow: () => void;
+      }> = [];
+
+      words.forEach((word) => {
+        let isDragging = false;
+        let startX = 0;
+        let startY = 0;
+
+        const onMouseDown = (e: MouseEvent) => {
+          if (!entranceComplete || e.button !== 0) return;
+          isDragging = true;
+          startX = e.clientX;
+          startY = e.clientY;
+
+          document.body.style.cursor = 'grabbing';
+          word.style.cursor = 'grabbing';
+          e.preventDefault();
+
+          window.addEventListener('mousemove', onWindowMouseMove);
+          window.addEventListener('mouseup', onWindowMouseUp);
+        };
+
+        const onWindowMouseMove = (e: MouseEvent) => {
+          if (!isDragging) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          // Smaller drag space + smaller factor = motion stays contained,
+          // doesn't feel like it's being stretched across the viewport.
+          const maxDrag = 120;
+          const dragFactor = 0.18;
+          const x = dx * dragFactor;
+          const y = dy * dragFactor;
+
+          const intensity = Math.min(dist / maxDrag, 1);
+          const scale = 1 + intensity * 0.035; // max scale 1.035
+          const skewX = (dx / maxDrag) * 6;     // max 6deg skew
+          const skewY = (dy / maxDrag) * 4;     // max 4deg skew
+
+          gsap.to(word, {
+            x,
+            y,
+            scale,
+            skewX,
+            skewY,
+            duration: 0.1,
+            ease: 'power3.out',
+            overwrite: 'auto',
+          });
+        };
+
+        const onWindowMouseUp = () => {
+          if (!isDragging) return;
+          isDragging = false;
+
+          document.body.style.cursor = '';
+          word.style.cursor = '';
+
+          window.removeEventListener('mousemove', onWindowMouseMove);
+          window.removeEventListener('mouseup', onWindowMouseUp);
+
+          // Quick settle with just a small tail of bounce, not a long wobble.
+          gsap.to(word, {
+            x: 0,
+            y: 0,
+            scale: 1,
+            skewX: 0,
+            skewY: 0,
+            duration: 0.65,
+            ease: 'elastic.out(1, 0.45)',
+            overwrite: 'auto',
+          });
+        };
+
+        const onMouseMove = (e: MouseEvent) => {
+          if (!entranceComplete || isDragging) return;
+
+          const rect = word.getBoundingClientRect();
+          const centerX = rect.left + rect.width / 2;
+          const centerY = rect.top + rect.height / 2;
+          const dx = e.clientX - centerX;
+          const dy = e.clientY - centerY;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          const range = 140;
+          if (dist < range) {
+            const force = (range - dist) / range; // 0 to 1
+            const x = dx * force * 0.08;
+            const y = dy * force * 0.08;
+            const scale = 1 + force * 0.02;
+            const skewX = (dx / range) * force * 4;
+            const skewY = (dy / range) * force * 3;
+
+            gsap.to(word, {
+              x,
+              y,
+              scale,
+              skewX,
+              skewY,
+              duration: 0.22,
+              ease: 'power3.out',
+              overwrite: 'auto',
+            });
+          }
+        };
+
+        const onMouseLeave = () => {
+          if (isDragging) return;
+          gsap.to(word, {
+            x: 0,
+            y: 0,
+            scale: 1,
+            skewX: 0,
+            skewY: 0,
+            duration: 0.5,
+            ease: 'elastic.out(1, 0.5)',
+            overwrite: 'auto',
+          });
+        };
+
+        word.addEventListener('mousedown', onMouseDown);
+        word.addEventListener('mousemove', onMouseMove);
+        word.addEventListener('mouseleave', onMouseLeave);
+
+        wordListeners.push({
+          word,
+          onMouseDown,
+          onMouseMove,
+          onMouseLeave,
+          cleanupWindow: () => {
+            window.removeEventListener('mousemove', onWindowMouseMove);
+            window.removeEventListener('mouseup', onWindowMouseUp);
+          },
+        });
+      });
+
+      // Cleanup lenis and interaction listeners on unmount
       return () => {
         if (lenis) lenis.off('scroll', updateST);
+        wordListeners.forEach(({ word, onMouseDown, onMouseMove, onMouseLeave, cleanupWindow }) => {
+          word.removeEventListener('mousedown', onMouseDown);
+          word.removeEventListener('mousemove', onMouseMove);
+          word.removeEventListener('mouseleave', onMouseLeave);
+          cleanupWindow();
+        });
       };
     },
     { scope: containerRef, dependencies: [] }
@@ -170,12 +343,12 @@ export default function HeroGSAP({ containerRef }: HeroGSAPProps) {
     if (!el) return;
 
     const anim = gsap.to(el, {
-      y: 8,
-      duration: 1.2,
+      y: 6,
+      duration: 1.1,
       repeat: -1,
       yoyo: true,
       ease: 'power1.inOut',
-      delay: 2.5,
+      delay: 2.2,
     });
 
     return () => { anim.kill(); };

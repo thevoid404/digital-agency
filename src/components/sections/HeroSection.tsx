@@ -108,7 +108,9 @@ export default function HeroSection() {
           {HEADLINE_WORDS.map((word, i) => (
             <span key={i} className="block overflow-hidden leading-none">
               <span
-                className={`word inline-block ${i === 2 ? 'gradient-brand-text' : ''}`}
+                className={`word inline-block select-none cursor-grab active:cursor-grabbing ${
+                  i === 2 ? 'gradient-brand-text' : ''
+                }`}
                 style={{ display: 'inline-block' }}
               >
                 {word}
