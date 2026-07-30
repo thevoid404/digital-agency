@@ -33,7 +33,7 @@ export default function HeroSection() {
         muted
         loop
         playsInline
-        src="/myvedio.mp4"
+        src="/myvediol.mp4"
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 w-full h-full object-cover z-0"
       />
@@ -108,9 +108,8 @@ export default function HeroSection() {
           {HEADLINE_WORDS.map((word, i) => (
             <span key={i} className="block overflow-hidden leading-none">
               <span
-                className={`word inline-block select-none cursor-grab active:cursor-grabbing ${
-                  i === 2 ? 'gradient-brand-text' : ''
-                }`}
+                className={`word inline-block select-none cursor-grab active:cursor-grabbing ${i === 2 ? 'gradient-brand-text' : ''
+                  }`}
                 style={{ display: 'inline-block' }}
               >
                 {word}
