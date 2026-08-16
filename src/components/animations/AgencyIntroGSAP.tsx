@@ -44,7 +44,7 @@ export default function AgencyIntroGSAP({ containerRef }: AgencyIntroGSAPProps) 
           {
             opacity: 1, y: 0, skewY: 0,
             duration: 1, ease: 'expo.out',
-            delay: i * 0.12,
+            delay: i * 0.08,
             scrollTrigger: makeScrollTrigger(line),
           }
         );
